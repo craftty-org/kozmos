@@ -1,0 +1,20 @@
+# Kozmos
+
+
+## How to build
+
+This project uses [`nob.h`](https://github.com/tsoding/nob.h/) as the build system
+
+Follow the below steps to build the project
+
+```bash
+clang nob.c -o nob     # gcc is also fine
+./nob                  # Builds the project
+./build/kozmos         # Run the project
+```
+
+To remove the build artifacts
+
+```bash
+./nob clean            # Deletes the build folder
+```
