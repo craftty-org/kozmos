@@ -8,8 +8,12 @@
 
 #include <string.h>
 
-#define BUILD_FOLDER "build/"
-#define SRC_FOLDER "src/"
+#define BUILD_FOLDER    "build/"
+#define SRC_FOLDER      "src/"
+
+#define CC              "clang"
+#define CC_FLAGS        "-Wall", "-Wextra", "-O2"
+#define LIBS            "-lncursesw"
 
 int main(int argc, char **argv)
 {
@@ -27,7 +31,7 @@ int main(int argc, char **argv)
 
     Nob_Cmd cmd = {0};
 
-    nob_cmd_append(&cmd, "clang", "-Wall", "-Wextra", "-O2", "-o", BUILD_FOLDER"kozmos", SRC_FOLDER"main.c");
+    nob_cmd_append(&cmd, CC, CC_FLAGS, "-o", BUILD_FOLDER"kozmos", SRC_FOLDER"main.c", LIBS);
 
     if (!nob_cmd_run(&cmd)) return 1;
 
