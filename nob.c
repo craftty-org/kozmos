@@ -33,7 +33,9 @@ int main(int argc, char **argv)
 
     nob_cmd_append(&cmd, CC, CC_FLAGS, "-o", BUILD_FOLDER"kozmos", SRC_FOLDER"main.c", LIBS);
 
-    if (!nob_cmd_run(&cmd)) return 1;
+    if (!nob_cmd_run(&cmd)) {
+        return 1;
+    }
 
     return 0;
 }

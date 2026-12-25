@@ -1,9 +1,16 @@
+If:
+  PathMatch: src/.*
 CompileFlags:
   Compiler: safecc
-  Add:
-    - -Wall
-    - -Wextra
-    - -O2
-    - -fsafe-c-bounds=proven
-    # Add any other flags you use in nob.c
-    # -lncursesw is not needed for clangd (it only cares about parsing)
+  # clangd's parser doesn't know Safe C's flags or keywords
+  Remove: [-fsafe-c*]
+  Add: [-D__SAFEC_EDITOR, -D__unsafe=]
+
+---
+
+If:
+  PathMatch: nob\.c
+CompileFlags:
+  Compiler: clang
+  # in case clangd borrows flags from a file in src
+  Remove: [-fsafe-c*]

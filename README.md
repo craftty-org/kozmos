@@ -7,6 +7,9 @@ This project uses [`nob.h`](https://github.com/tsoding/nob.h/) as the build syst
 
 Follow the below steps to build the project
 
+> [!NOTE]
+> The project is compiled using the [`safe-c`](https://safe-c-project.github.io/) compiler for memory-safety. So if you want a memory-safe program install that compiler.
+
 ```bash
 clang nob.c -o nob     # gcc is also fine
 ./nob                  # Builds the project
