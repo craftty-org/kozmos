@@ -1,33 +1,19 @@
 #include <ncurses.h>
 
-#include <stdio.h>
+#include <string.h>
 
 int main(void) {
-    initscr();     // Init
-    raw();         // Line buffering disabled
-    keypad(stdscr, TRUE);    // Enable extended character (eg: Fn-Keys, numpad) input
-    curs_set(1);   // Change cursor appearance, 0 - invisible, 1 - normal, 2 - strong
-    noecho();      // Do not echo user input
+    char *mesg = "Enter a string: ";
+    char str[80];
 
-    if (has_colors() == FALSE) {
-        endwin();
-        fprintf(stderr, "Your terminal does not support colors\n");
-        return 1;
-    }
+    int row, col;
 
-    printw("Type a character to see it in bold\n");
-    int ch = getch();
+    initscr();
+    getmaxyx(stdscr, row, col);
+    mvprintw(row / 2, (col - strlen(mesg)) / 2, "%s", mesg);
 
-    if (ch == KEY_F(1)) {
-        printw("F1 key pressed\n");
-    } else {
-        printw("The pressed key is ");
-        attron(A_BOLD);
-        printw("%c", ch);
-        attroff(A_BOLD);
-    }
-
-    refresh();
+    getnstr(str, sizeof(str) - 1);
+    mvprintw(LINES - 2, 0, "You entered %s: ", str);
     getch();
     endwin();
 
