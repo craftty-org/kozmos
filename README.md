@@ -1,6 +1,8 @@
 # Kozmos
 
 
+[![NO AI](https://www.aihonestybadge.com/badges/no-ai-large.svg)](https://www.aihonestybadge.com)
+
 ## How to build
 
 This project uses [`nob.h`](https://github.com/tsoding/nob.h/) as the build system
@@ -21,3 +23,7 @@ To remove the build artifacts
 ```bash
 ./nob clean            # Deletes the build folder
 ```
+
+## References
+
+1. [`ncurses` HOWTO](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/index.html)
