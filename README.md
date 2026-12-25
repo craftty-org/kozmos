@@ -3,6 +3,8 @@
 
 [![NO AI](https://www.aihonestybadge.com/badges/no-ai-large.svg)](https://www.aihonestybadge.com)
 
+![memory-safe](https://img.shields.io/badge/memory--safe-YES-brightgreen?style=for-the-badge)
+
 ## How to build
 
 This project uses [`nob.h`](https://github.com/tsoding/nob.h/) as the build system
