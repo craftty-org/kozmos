@@ -1,28 +1,58 @@
 #include <ncurses.h>
 
 #include <stddef.h>
-#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-__unsafe void ui(char *buf, size_t buflen) {
-    const char *mesg = "Enter a string: ";
-    int row, col;
+__unsafe void ui(const char *path) {
+    int ch, prev = EOF, row, col, y, x;
 
-    if (buf == NULL || buflen == 0) 
-        return;
-
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        perror("Cannot open file");
+        exit(1);
+    }
+    
     initscr();
-    getmaxyx(stdscr, row, col);
-    mvprintw(row / 2, (col - strlen(mesg)) / 2, "%s", mesg);
 
-    getnstr((char *)buf, buflen - 1);
-    mvprintw(LINES - 2, 0, "You entered %s: ", buf);
+    getmaxyx(stdscr, row, col);     // Boundaries
+
+    while ((ch = fgetc(f)) != EOF) {
+        getyx(stdscr, y, x);        // Current cursor position
+        if (y == (row - 1)) {       // Are we at the end of the screen
+            printw("<---Press any key--->");
+            getch();
+            clear();
+            move(0, 0);
+        }
+
+        if (prev == '/' && ch == '*') {
+            attron(A_BOLD);
+            getyx(stdscr, y, x);
+            move(y, x - 1);
+            printw("%c%c", '/', ch);
+        } else {
+            printw("%c", ch);
+        }
+        refresh();
+        if (prev == '*' && ch == '/')
+            attroff(A_BOLD);
+
+        prev = ch;
+    }
+    attroff(A_BOLD);
+    printw("<---Press any key--->");
+    refresh();
     getch();
     endwin();
-
+    fclose(f);
 }
 
-int main(void) {
-    char input[256];
-    ui(input, sizeof(input));
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        fprintf(stderr, "Usage <file>\n");
+        return 1;
+    }
+    ui(argv[1]);
     return 0;
 }
