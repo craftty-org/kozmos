@@ -2,8 +2,8 @@
 
 #include <string.h>
 
-int main(void) {
-    char *mesg = "Enter a string: ";
+__unsafe int main(void) {
+    const char *mesg = "Enter a string: ";
     char str[80];
 
     int row, col;

@@ -1,0 +1,9 @@
+CompileFlags:
+  Compiler: safecc
+  Add:
+    - -Wall
+    - -Wextra
+    - -O2
+    - -fsafe-c-bounds=proven
+    # Add any other flags you use in nob.c
+    # -lncursesw is not needed for clangd (it only cares about parsing)

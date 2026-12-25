@@ -11,8 +11,8 @@
 #define BUILD_FOLDER    "build/"
 #define SRC_FOLDER      "src/"
 
-#define CC              "clang"
-#define CC_FLAGS        "-Wall", "-Wextra", "-O2"
+#define CC              "safecc"
+#define CC_FLAGS        "-Wall", "-Wextra", "-O2", "-fsafe-c-bounds=proven"
 #define LIBS            "-lncursesw"
 
 int main(int argc, char **argv)
