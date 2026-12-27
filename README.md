@@ -24,4 +24,5 @@ To remove the build artifacts
 
 ## References
 
-1. [`ncurses` HOWTO](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/index.html)
+1. [`ncurses` HOWTO](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/index.html) 
+2. [`notcurses`](https://github.com/dankamongmen/notcurses)

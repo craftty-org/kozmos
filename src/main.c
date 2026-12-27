@@ -1,131 +1,128 @@
-#include <ncurses.h>
+#include <notcurses/nckeys.h>
+#include <notcurses/notcurses.h>
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "api.h"
 
 typedef struct {
-    int rows;
-    int cols;
-} ScreenSize;
-
-typedef struct {
-    chtype ls, rs, ts, bs, tl, tr, bl, br; 
-} WIN_BORDER;
-
-typedef struct {
-    int startx, starty, height, width;
-    WIN_BORDER border;
+    int startx, starty;
+    int height, width;
+    struct ncplane *plane;
 } WIN;
 
+struct notcurses *init_ui(void) {
+    notcurses_options opts = {0};
 
-
-ScreenSize init_ui() {
-    ScreenSize size;
-    initscr();
-    cbreak();
-    noecho();
-    keypad(stdscr, true);
-    curs_set(0);
-
-    if (!has_colors()) {
-        endwin();
-        printf("You terminal does not have color support\n");
+    struct notcurses *nc = notcurses_init(&opts, NULL);
+    if (nc == NULL) {
+        fprintf(stderr, "Failed to initialize notcurses\n");
         exit(1);
     }
 
-    start_color();
-    init_pair(1, COLOR_CYAN, COLOR_BLACK);   // Text color and text background color
-    getmaxyx(stdscr, size.rows, size.cols);     // Boundaries
-    return size;
+    // Hide cursor
+    notcurses_cursor_disable(nc);
+
+    return nc;
 }
 
-void init_win_params(WIN *p_win) {
-    p_win -> height = 3;
-    p_win -> width = 10;
-    p_win -> starty = (LINES - p_win -> height) / 2;   /* Calculating for a center placement */
-    p_win -> startx = (COLS - p_win -> width) / 2;     /* width of the window */
+void init_win_params(struct notcurses *nc, WIN *p_win) {
+    unsigned rows, cols;
+    notcurses_term_dim_yx(nc, &rows, &cols);
 
-    p_win -> border.ls = '|';  // Left side of the window
-    p_win -> border.rs = '|';  // Right side of the window
-    p_win -> border.ts = '-';  // Top side of the window
-    p_win -> border.bs = '-';  // Bottom side of the window
-    p_win -> border.tl = '+';  // Top-Left corner of the window
-    p_win -> border.tr = '+';  // Top-Right corner of the window
-    p_win -> border.bl = '+';  // Bottom-Left corner of the window
-    p_win -> border.br = '+';  // Bottom-Right corner of the window
+    p_win -> height = 5;
+    p_win -> width = 20;
+    p_win -> starty = (rows - p_win -> height) / 2;
+    p_win -> startx = (cols - p_win -> width) / 2;
+
+    ncplane_options nopts = {
+        .y = p_win -> starty,
+        .x = p_win -> startx,
+        .rows = p_win -> height,
+        .cols = p_win -> width,
+    };
+
+    p_win -> plane = ncplane_create(notcurses_stdplane(nc), &nopts);
 }
 
-void create_box(WIN *p_win, bool flag) {
-    int i, j, x, y, w, h;
-
-    x = p_win -> startx;
-    y = p_win -> starty;
-    w = p_win -> width;
-    h = p_win -> height;
-
-    if (flag == TRUE) {
-        mvaddch(y, x, p_win -> border.tl);
-        mvaddch(y, x + w, p_win -> border.tr);
-        mvaddch(y + h, x, p_win -> border.bl);
-        mvaddch(y + h, x + w, p_win -> border.br);
-
-        mvhline(y, x + 1, p_win -> border.ts, w - 1);
-        mvhline(y + h, x + 1, p_win -> border.bs, w - 1);
-        mvvline(y + 1, x, p_win -> border.ls, h - 1);
-        mvvline(y + 1, x + w, p_win -> border.rs, h - 1);
-    } else {
-        for (j = y; j <= y + h; ++j) {
-            for (i = x; i <= x + w; ++i) {
-                mvaddch(j, i, ' ');
-            }
-        }
+void create_box(WIN *p_win, bool show) {
+    if (!show) {
+        ncplane_erase(p_win -> plane);
+        return;
     }
 
-    refresh();
+    nccell ul, ur, ll, lr, hl, vl;
+    nccell_init(&ul); nccell_init(&ur);
+    nccell_init(&ll); nccell_init(&lr);
+    nccell_init(&hl); nccell_init(&vl);
+
+    nccell_load_char(p_win -> plane, &ul, '+');
+    nccell_load_char(p_win -> plane, &ur, '+');
+    nccell_load_char(p_win -> plane, &ll, '+');
+    nccell_load_char(p_win -> plane, &lr, '+');
+    nccell_load_char(p_win -> plane, &hl, '-');
+    nccell_load_char(p_win -> plane, &vl, '|');
+
+    // Cyan color
+    nccell_set_fg_rgb8(&ul, 255, 255, 255);
+    nccell_set_fg_rgb8(&ur, 255, 255, 255);
+    nccell_set_fg_rgb8(&ll, 255, 255, 255);
+    nccell_set_fg_rgb8(&lr, 255, 255, 255);
+    nccell_set_fg_rgb8(&hl, 255, 255, 255);
+    nccell_set_fg_rgb8(&vl, 255, 255, 255);
+
+    ncplane_perimeter(p_win -> plane, &ul, &ur, &ll, &lr, &hl, &vl, 0);
 }
 
-void run_ui() {
-    WIN win;
-    int ch;
+void run_ui(void) {
+    struct notcurses *nc = init_ui();
+    struct ncplane *stdn = notcurses_stdplane(nc);
 
-    ScreenSize term = init_ui(); (void) term;
-    
-    init_win_params(&win);
-    
-    attron(COLOR_PAIR(1));
-    printw("Press 'q' or F1 to exit");
+    WIN win = {0};
+    init_win_params(nc, &win);
+
+    ncplane_set_fg_rgb8(stdn, 0, 255, 255);
+    ncplane_putstr_yx(stdn, 0, 0, "Press 'q' or F1 to exit");
+
     String_View key = get_api_key();
-    printw("\nNASA_API_KEY: %s\n", key.data);
-    refresh();
-    attroff(COLOR_PAIR(1));
 
-    create_box(&win, TRUE);
-
-    while ((ch = getch()) != 'q' && ch != KEY_F(1)) {
-        create_box(&win, FALSE);
-        switch (ch) {
-            case KEY_LEFT :
-                --win.startx;
-                break;
-            case KEY_RIGHT :
-                ++win.startx;
-                break;
-            case KEY_UP :
-                --win.starty;
-                break;
-            case KEY_DOWN :
-                ++win.starty;
-                break;
-        }
-        create_box(&win, TRUE);
+    if (key.data) {
+        ncplane_printf_yx(stdn, 1, 0, "NASA_API_KEY: %.*s", (int)key.count, key.data);
+    } else {
+        ncplane_putstr_yx(stdn, 1, 0, "NASA_API_KEY: (not set)");
     }
-    endwin();
+
+    create_box(&win, true);
+
+    notcurses_render(nc);
+
+    ncinput ni;
+    uint32_t id;
+
+    while ((id = notcurses_get_blocking(nc, &ni)) != 'q' && id != NCKEY_F01) {
+        create_box(&win, false);
+
+        switch (id) {
+            case NCKEY_LEFT: --win.startx; break;        
+            case NCKEY_RIGHT: ++win.startx; break;        
+            case NCKEY_UP: --win.starty; break;        
+            case NCKEY_DOWN: ++win.starty; break;        
+        }
+
+        // Move the plane
+        ncplane_move_yx(win.plane, win.starty, win.startx);
+
+        create_box(&win, true);
+        notcurses_render(nc);
+    }
+
+    notcurses_stop(nc);
 }
 
-int main() {
+int main(void) {
     run_ui();
 
     return 0;
