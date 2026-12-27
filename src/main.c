@@ -2,6 +2,8 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 typedef struct {
     int rows;
@@ -26,7 +28,15 @@ ScreenSize init_ui() {
     noecho();
     keypad(stdscr, true);
     curs_set(0);
-    init_pair(1, COLOR_CYAN, COLOR_BLACK);
+
+    if (!has_colors()) {
+        endwin();
+        printf("You terminal does not have color support\n");
+        exit(1);
+    }
+
+    start_color();
+    init_pair(1, COLOR_CYAN, COLOR_BLACK);   // Text color and text background color
     getmaxyx(stdscr, size.rows, size.cols);     // Boundaries
     return size;
 }
