@@ -15,7 +15,7 @@
 
 #define CC              "clang"
 #define CC_FLAGS        "-Wall", "-Wextra", "-O2"
-#define LIBS            "-lncursesw"
+#define LIBS            "-lnotcurses-core", "-lnotcurses"
 
 
 static bool is_file(const char *path) {
