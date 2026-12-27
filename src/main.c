@@ -1,71 +1,93 @@
 #include <ncurses.h>
 
+#include <stdbool.h>
 #include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
 
 typedef struct {
     int rows;
     int cols;
 } ScreenSize;
 
-__unsafe ScreenSize init_ui() {
+ScreenSize init_ui() {
     ScreenSize size;
     initscr();
+    cbreak();
+    noecho();
+    keypad(stdscr, true);
     getmaxyx(stdscr, size.rows, size.cols);     // Boundaries
     return size;
 }
 
-__unsafe void ui(const char *path) {
-    int ch, prev = EOF, y, x;
+WINDOW *create_window(int height, int width, int starty, int startx) {
+    WINDOW *local_win = newwin(height, width, starty, startx);
+    box(local_win, 0, 0);
 
-    FILE *f = fopen(path, "r");
-    if (!f) {
-        perror("Cannot open file");
-        exit(1);
-    }
+    wrefresh(local_win);
 
-    ScreenSize term = init_ui();
-
-    int row = term.rows, cols = term.cols;
-    (void)cols;
-
-    while ((ch = fgetc(f)) != EOF) {
-        getyx(stdscr, y, x);        // Current cursor position
-        if (y == (row - 1)) {       // Are we at the end of the screen
-            printw("<---Press any key--->");
-            getch();
-            clear();
-            move(0, 0);
-        }
-
-        if (prev == '/' && ch == '*') {
-            attron(A_BOLD);
-            getyx(stdscr, y, x);
-            move(y, x - 1);
-            printw("%c%c", '/', ch);
-        } else {
-            printw("%c", ch);
-        }
-        refresh();
-        if (prev == '*' && ch == '/')
-            attroff(A_BOLD);
-
-        prev = ch;
-    }
-    attroff(A_BOLD);
-    printw("<---Press any key--->");
-    refresh();
-    getch();
-    endwin();
-    fclose(f);
+    return local_win;
 }
 
-int main(int argc, char *argv[]) {
-    if (argc < 2) {
-        fprintf(stderr, "Usage <file>\n");
-        return 1;
+void destroy_window(WINDOW *local_win) {
+    /* box(local_win, ' ', ' '); : This won't produce the desired
+     * result of erasing the window. It will leave it's four corners 
+     * and so an ugly remnant of window. 
+     */
+    wborder(local_win, ' ', ' ', ' ',' ',' ',' ',' ',' ');
+    /* The parameters taken are 
+     * 1. win: the window on which to operate
+     * 2. ls: character to be used for the left side of the window 
+     * 3. rs: character to be used for the right side of the window 
+     * 4. ts: character to be used for the top side of the window 
+     * 5. bs: character to be used for the bottom side of the window 
+     * 6. tl: character to be used for the top left corner of the window 
+     * 7. tr: character to be used for the top right corner of the window 
+     * 8. bl: character to be used for the bottom left corner of the window 
+     * 9. br: character to be used for the bottom right corner of the window
+     */
+    wrefresh(local_win);
+    delwin(local_win);
+}
+
+void run_ui() {
+    int startx, starty, width, height, ch;
+
+    ScreenSize term = init_ui(); (void)term;
+
+    height = 3;
+    width = 10;
+    starty = (LINES - height) / 2;   /* Calculating for a center placement */
+    startx = (COLS - width) / 2;     /* width of the window */
+    printw("Press 'q' to exit");
+    refresh();
+
+    WINDOW *my_win = create_window(height, width, starty, startx);
+
+    while ((ch = getch()) != 'q') {
+        switch (ch) {
+            case KEY_LEFT:
+                destroy_window(my_win);
+                my_win = create_window(height, width, starty, --startx);
+                break;
+            case KEY_RIGHT:
+                destroy_window(my_win);
+                my_win = create_window(height, width, starty, ++startx);
+                break;
+            case KEY_UP:
+                destroy_window(my_win);
+                my_win = create_window(height, width, --starty, startx);
+                break;
+            case KEY_DOWN:
+                destroy_window(my_win);
+                my_win = create_window(height, width, ++starty, startx);
+                break;
+        }
     }
-    ui(argv[1]);
+}
+
+int main() {
+    run_ui();
+
+    endwin();
+
     return 0;
 }
