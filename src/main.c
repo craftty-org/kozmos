@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "api.h"
 
 typedef struct {
     int rows;
@@ -96,6 +97,8 @@ void run_ui() {
     
     attron(COLOR_PAIR(1));
     printw("Press 'q' or F1 to exit");
+    String_View key = get_api_key();
+    printw("\nNASA_API_KEY: %s\n", key.data);
     refresh();
     attroff(COLOR_PAIR(1));
 
