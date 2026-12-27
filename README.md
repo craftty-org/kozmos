@@ -26,3 +26,4 @@ To remove the build artifacts
 
 1. [`ncurses` HOWTO](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/index.html) 
 2. [`notcurses`](https://github.com/dankamongmen/notcurses)
+3. [NASA APOD API](https://api.nasa.gov/)
