@@ -4,18 +4,31 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+typedef struct {
+    int rows;
+    int cols;
+} ScreenSize;
+
+__unsafe ScreenSize init_ui() {
+    ScreenSize size;
+    initscr();
+    getmaxyx(stdscr, size.rows, size.cols);     // Boundaries
+    return size;
+}
+
 __unsafe void ui(const char *path) {
-    int ch, prev = EOF, row, col, y, x;
+    int ch, prev = EOF, y, x;
 
     FILE *f = fopen(path, "r");
     if (!f) {
         perror("Cannot open file");
         exit(1);
     }
-    
-    initscr();
 
-    getmaxyx(stdscr, row, col);     // Boundaries
+    ScreenSize term = init_ui();
+
+    int row = term.rows, cols = term.cols;
+    (void)cols;
 
     while ((ch = fgetc(f)) != EOF) {
         getyx(stdscr, y, x);        // Current cursor position
