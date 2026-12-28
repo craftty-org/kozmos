@@ -35,7 +35,7 @@ String_View get_api_key(void) {
 
   if (key == NULL || key[0] == '\0') {
 
-    return (String_View){.data = key, .count = strlen(key)};
+    return (String_View){.data = key, .count = key == NULL ? 0 : strlen(key)};
   }
 
   return (String_View){.data = key, .count = strlen(key)};
