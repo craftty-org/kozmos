@@ -15,7 +15,9 @@ typedef struct {
 } WIN;
 
 struct notcurses *init_ui(void) {
-    notcurses_options opts = {0};
+    notcurses_options opts = {
+        .flags = NCOPTION_SUPPRESS_BANNERS,
+    };
 
     struct notcurses *nc = notcurses_init(&opts, NULL);
     if (nc == NULL) {
