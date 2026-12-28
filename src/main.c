@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "api.h"
+#include "http.h"
 
 typedef struct {
     int startx, starty;
@@ -89,13 +90,13 @@ void run_ui(void) {
     ncplane_set_fg_rgb8(stdn, 0, 255, 255);
     ncplane_putstr_yx(stdn, 0, 0, "Press 'q' or F1 to exit");
 
-    String_View key = get_api_key();
-
-    if (key.data) {
-        ncplane_printf_yx(stdn, 1, 0, "NASA_API_KEY: %.*s", (int)key.count, key.data);
-    } else {
-        ncplane_putstr_yx(stdn, 1, 0, "NASA_API_KEY: (not set)");
-    }
+    // String_View key = get_api_key();
+    //
+    // if (key.data) {
+    //     ncplane_printf_yx(stdn, 1, 0, "NASA_API_KEY: %.*s", (int)key.count, key.data);
+    // } else {
+    //     ncplane_putstr_yx(stdn, 1, 0, "NASA_API_KEY: (not set)");
+    // }
 
     create_box(&win, true);
 
@@ -125,7 +126,24 @@ void run_ui(void) {
 }
 
 int main(void) {
-    run_ui();
+    static const char url[] =
+        "https://sscweb.gsfc.nasa.gov/WS/sscr/2/observatories";
 
+    String_View api_endpoint = {
+        .data = url,
+        .count = sizeof(url) - 1
+    };
+
+    String_View api_output = get_api_output(api_endpoint);
+
+    if (!api_output.data) {
+        fprintf(stderr, "Could not get API response\n");
+        return 1;
+    }
+
+    fwrite(api_output.data, 1, api_output.count, stdout);
+    putchar('\n');
+
+    free((void *)api_output.data);  // get_api_output allocates this buffer
     return 0;
 }
