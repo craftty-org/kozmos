@@ -1,7 +1,5 @@
 #include <stdlib.h>
-#define JSON_IMPLEMENTATION
-#include "../thirdparty/json.h"
-
+#include <string.h>
 #include <curl/curl.h>
 #include <stdio.h>
 #include "api.h"
