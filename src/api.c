@@ -6,20 +6,21 @@
 static char *stored_api_key = NULL;
 void set_api_key(const char *key) {
 
-  free(stored_api_key);
-  stored_api_key = NULL;
+  char *new_api_key = NULL;
+  size_t n = 0;
+  if (key != NULL) {
+    n = strlen(key);
+    new_api_key = malloc(n + 1);
+    if (new_api_key == NULL) {
 
-  if (key == NULL)
-    return;
-  size_t n = strlen(key);
-
-  stored_api_key = malloc(n + 1);
-  if (stored_api_key == NULL) {
-
-    fprintf(stderr, "Failed to allocate API key");
-    return;
+      fprintf(stderr, "Failed to allocate API key");
+      return;
+    }
+    memcpy(new_api_key, key, n + 1);
   }
-  memcpy(stored_api_key, key, n + 1);
+
+  free(stored_api_key);
+  stored_api_key = new_api_key;
 }
 
 String_View get_api_key(void) {
